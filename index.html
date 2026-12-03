@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tindahan Express | Online Sari-Sari Store</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="#" class="logo" onclick="navigate('home')">
+        <span class="logo-icon">🏪</span> Tindahan<span>Express</span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#" id="nav-home" class="active" onclick="navigate('home')">Home</a>
+        <a href="#" id="nav-shop" onclick="navigate('shop')">Shop</a>
+        <a href="#" id="nav-about" onclick="navigate('about')">About</a>
+        <a href="#" id="nav-portfolio" onclick="navigate('portfolio')">Info</a>
+        <a href="#" id="nav-contact" onclick="navigate('contact')">Contact</a>
+      </nav>
+
+      <div class="nav-actions">
+        <!-- Optional Background Music Toggle (Off by default) -->
+        <button type="button" id="music-btn" class="music-btn" onclick="toggleMusic()">
+          🔇 Music: OFF
+        </button>
+
+        <!-- Cart Button -->
+        <button class="cart-btn" onclick="toggleCart()">
+          🛒 <span id="cart-count">0</span>
+        </button>
+
+        <!-- Auth Buttons -->
+        <div id="auth-logged-out">
+          <button class="btn-primary" onclick="openLoginModal()">Log In</button>
+        </div>
+
+        <div id="auth-logged-in" class="hidden">
+          <span class="user-greeting">Hi, <strong id="user-name-display">Suki</strong>!</span>
+          <button class="btn-outline" onclick="logout()">Log Out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main>
+    <!-- HOME PAGE -->
+    <section id="page-home" class="page active">
+      <div class="hero">
+        <div class="hero-content">
+          <span class="badge">⚡ Fast Barangay Delivery</span>
+          <h1>Your Neighborhood Sari-Sari Store, Delivered.</h1>
+          <p>From morning 3-in-1 coffee and Lucky Me! Pancit Canton to ice-cold softdrinks and snacks—delivered straight to your doorstep in minutes.</p>
+          <div class="hero-buttons">
+            <button class="btn-primary btn-lg" onclick="navigate('shop')">Order Now</button>
+            <button class="btn-secondary btn-lg" onclick="navigate('about')">How It Works</button>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="promo-card">
+            <h3>🎉 Suki Deal!</h3>
+            <p>Free delivery on orders above <strong>₱150</strong> within the barangay!</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="container">
+        <h2 class="section-title">Popular Sari-Sari Favorites</h2>
+        <div id="featured-products" class="product-grid"></div>
+      </div>
+    </section>
+
+    <!-- SHOP PAGE -->
+    <section id="page-shop" class="page">
+      <div class="container">
+        <div class="shop-header">
+          <div>
+            <h2>Sari-Sari Store Catalog</h2>
+            <p>Browse everyday essentials at tindahan prices.</p>
+          </div>
+          <input type="text" id="search-input" placeholder="Search items (e.g., Canton, Milo, Coke)..." oninput="filterProducts()">
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div class="categories">
+          <button class="cat-btn active" onclick="setCategory('All', this)">All Items</button>
+          <button class="cat-btn" onclick="setCategory('Noodles & Canned', this)">🍜 Noodles & Canned</button>
+          <button class="cat-btn" onclick="setCategory('Drinks & Coffee', this)">🥤 Drinks & Coffee</button>
+          <button class="cat-btn" onclick="setCategory('Snacks & Biscuits', this)">🍪 Snacks & Biscuits</button>
+          <button class="cat-btn" onclick="setCategory('Desserts & Sweets', this)">🍨 Desserts & Sweets</button>
+          <button class="cat-btn" onclick="setCategory('Essentials', this)">🧼 Toiletries & Essentials</button>
+        </div>
+
+        <div id="shop-products" class="product-grid"></div>
+      </div>
+    </section>
+
+    <!-- ABOUT PAGE -->
+    <section id="page-about" class="page">
+      <div class="container narrow">
+        <div class="card-box">
+          <h2>About Tindahan Express</h2>
+          <p><strong>Tindahan Express</strong> brings the warmth and convenience of the classic Filipino neighborhood sari-sari store into the digital age.</p>
+          <p>No need to walk out in the hot sun or heavy rain just to buy cooking oil, soy sauce, snacks, or merienda. Order online just like your favorite food delivery app, and our local rider will bring it right to your gate.</p>
+          <div class="features-grid">
+            <div class="feature-item">
+              <span>💰</span>
+              <h4>Tindahan Prices</h4>
+              <p>Affordable tingi-tingi and pack prices.</p>
+            </div>
+            <div class="feature-item">
+              <span>🛵</span>
+              <h4>15-Min Delivery</h4>
+              <p>Quick delivery around the neighborhood.</p>
+            </div>
+            <div class="feature-item">
+              <span>🤝</span>
+              <h4>Cash & E-Wallet</h4>
+              <p>Pay via GCash, Maya, QR Ph, or COD.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INFO (4 OWNERS) -->
+    <section id="page-portfolio" class="page">
+      <div class="container narrow">
+        <div class="card-box">
+          <span class="badge-pink">Store Info & Co-Owners Portfolio</span>
+          <h2>Meet the 4 Owners of Tindahan Express</h2>
+          <p>Co-founded by four neighbors dedicated to keeping everyday essentials affordable, accessible, and fast across the barangay.</p>
+
+          <div class="owners-grid">
+            <div class="owner-card">
+              <div class="owner-top">
+                <div class="owner-avatar">
+				 <img src="images/dianee.jpg" alt="Dianee May H. Calvo">
+				</div> 
+                <div>
+                  <h3>Dianee May H. Calvo</h3>
+                  <span class="owner-role">Founder & Head of Inventory</span>
+                </div>
+              </div>
+              <p class="owner-bio">Oversees supplier restocks, tindahan pricing, and fresh pantry stock.</p>
+              <div class="owner-meta">
+                <span>📍 Purok 1</span>
+                <span>📞 0917-555-0101</span>
+              </div>
+            </div>
+
+            <div class="owner-card">
+              <div class="owner-top">
+                <div class="owner-avatar">
+				 <img src="images/jadkit.jpg" alt="Jad Kit B. Montesioso">
+				</div>
+                <div>
+                  <h3>Jad Kit B. Montesioso</h3>
+                  <span class="owner-role">Co-Owner & Delivery Lead</span>
+                </div>
+              </div>
+              <p class="owner-bio">Manages neighborhood dispatch routes, packaging quality, and rider safety.</p>
+              <div class="owner-meta">
+                <span>📍 Purok 2</span>
+                <span>📞 0918-555-0102</span>
+              </div>
+            </div>
+
+            <div class="owner-card">
+              <div class="owner-top">
+                <div class="owner-avatar">
+				 <img src="images/shanea.jpg" alt="Shanea Fatrish C. Roble">
+				</div>
+                <div>
+                  <h3>Shanea Fatrish C. Roble</h3>
+                  <span class="owner-role">Co-Owner & Digital Operations</span>
+                </div>
+              </div>
+              <p class="owner-bio">Handles online catalog updates, order tracking, and suki promos.</p>
+              <div class="owner-meta">
+                <span>📍 Purok 3</span>
+                <span>📞 0919-555-0103</span>
+              </div>
+            </div>
+
+            <div class="owner-card">
+              <div class="owner-top">
+                <div class="owner-avatar">
+				 <img src="images/yan.webp" alt="Rhean Kate P. Lacson">
+				</div>
+                <div>
+                  <h3>Rhean Kate P. Lacson</h3>
+                  <span class="owner-role">Co-Owner & Finance / Customer Care</span>
+                </div>
+              </div>
+              <p class="owner-bio">Manages daily ledgers, e-wallet/COD settlement, and special bulk requests.</p>
+              <div class="owner-meta">
+                <span>📍 Purok 4</span>
+                <span>📞 0920-555-0104</span>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="sub-heading">Store Information</h3>
+          <div class="portfolio-grid">
+            <div class="portfolio-item">
+              <h4>🕒 Store Operating Hours</h4>
+              <p>Monday – Sunday: 6:00 AM to 10:00 PM<br>Express Delivery Cutoff: 9:30 PM</p>
+            </div>
+            <div class="portfolio-item">
+              <h4>📍 Store Location & Coverage</h4>
+              <p>Purok 3, Main Street, Barangay Poblacion<br>Free delivery on orders ₱150 and up</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT PAGE -->
+    <section id="page-contact" class="page">
+      <div class="container narrow">
+        <div class="card-box">
+          <h2>Contact Us</h2>
+          <p>Have a special request or need bulk orders? Send us a message!</p>
+          <form onsubmit="handleContactSubmit(event)" class="contact-form">
+            <label>Your Name</label>
+            <input type="text" id="contact-name" required placeholder="Juan Dela Cruz">
+
+            <label>Mobile Number / Email</label>
+            <input type="text" id="contact-info" required placeholder="0917-123-4567">
+
+            <label>Message</label>
+            <textarea id="contact-msg" rows="4" required placeholder="Hi! Do you have ice tubes available?"></textarea>
+
+            <button type="submit" class="btn-primary">Send Message</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SLIDE-OUT CART DRAWER -->
+  <div id="cart-overlay" class="overlay hidden" onclick="toggleCart()"></div>
+  <aside id="cart-drawer" class="cart-drawer">
+    <div class="cart-header">
+      <h3>Your Basket 🛒</h3>
+      <button class="close-btn" onclick="toggleCart()">✕</button>
+    </div>
+
+    <div id="cart-items" class="cart-items">
+      <p class="empty-msg">Your basket is empty.</p>
+    </div>
+
+    <div class="cart-footer">
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <span id="cart-subtotal">₱0.00</span>
+      </div>
+      <div class="summary-row">
+        <span>Delivery Fee</span>
+        <span id="cart-delivery">₱15.00</span>
+      </div>
+      <div class="summary-row total">
+        <span>Total</span>
+        <span id="cart-total">₱0.00</span>
+      </div>
+
+      <!-- Delivery Address / Location -->
+      <div class="delivery-box">
+        <label class="payment-label">📍 Delivery Location</label>
+        <select id="delivery-purok" class="delivery-select">
+          <option value="">-- Select Purok / Barangay --</option>
+          <option value="Purok 1 - Poblacion">Purok 1 - Poblacion</option>
+          <option value="Purok 2 - Poblacion">Purok 2 - Poblacion</option>
+          <option value="Purok 3 - Poblacion">Purok 3 - Poblacion</option>
+          <option value="Purok 4 - Poblacion">Purok 4 - Poblacion</option>
+          <option value="Barangay Suba">Barangay Suba</option>
+          <option value="Barangay Looc">Barangay Looc</option>
+        </select>
+        <input type="text" id="delivery-address" class="delivery-input" placeholder="House No., Street, or Landmark (e.g., Blue gate near basketball court)">
+      </div>
+
+      <!-- Online & COD Payment Selector -->
+      <div class="payment-box">
+        <label class="payment-label">💳 Payment Method</label>
+        <div class="payment-options">
+          <button type="button" class="pay-btn active" data-method="GCash" onclick="selectPayment('GCash', this)">GCash</button>
+          <button type="button" class="pay-btn" data-method="Maya" onclick="selectPayment('Maya', this)">Maya</button>
+          <button type="button" class="pay-btn" data-method="QR Ph" onclick="selectPayment('QR Ph', this)">QR Ph</button>
+          <button type="button" class="pay-btn" data-method="COD" onclick="selectPayment('COD', this)">COD</button>
+        </div>
+
+        <div id="online-payment-fields" class="online-pay-fields">
+          <p id="pay-instructions" class="pay-hint">Send total to Store GCash: <strong>0917-555-0199</strong></p>
+          <input type="text" id="pay-mobile" placeholder="Your GCash Number (09XXXXXXXXX)">
+          <input type="text" id="pay-ref" placeholder="Reference No. (e.g., 1004928173)">
+        </div>
+      </div>
+
+      <button class="btn-primary btn-block" onclick="checkout()">Place Order</button>
+    </div>
+  </aside>
+
+  <!-- AUTH MODAL (LOG IN & SIGN UP) -->
+  <div id="login-modal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="auth-tabs">
+          <button type="button" id="tab-login" class="auth-tab active" onclick="switchAuthTab('login')">Log In</button>
+          <button type="button" id="tab-signup" class="auth-tab" onclick="switchAuthTab('signup')">Sign Up</button>
+        </div>
+        <button class="close-btn" onclick="closeLoginModal()">✕</button>
+      </div>
+
+      <!-- LOG IN FORM -->
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <p class="demo-hint">Demo account: <strong>suki</strong> / <strong>sari123</strong></p>
+        <p id="login-error" class="error-msg hidden"></p>
+
+        <label>Username</label>
+        <input type="text" id="login-username" required autocomplete="off" placeholder="Enter username">
+
+        <label>Password</label>
+        <input type="password" id="login-password" required autocomplete="new-password" placeholder="Enter password">
+
+        <button type="submit" class="btn-primary btn-block">Log In</button>
+      </form>
+
+      <!-- SIGN UP FORM -->
+      <form id="signup-form" class="hidden" onsubmit="handleSignup(event)">
+        <p id="signup-error" class="error-msg hidden"></p>
+
+        <label>Choose a Username</label>
+        <input type="text" id="signup-username" required autocomplete="off" placeholder="e.g., juan123">
+
+        <label>Create Password</label>
+        <input type="password" id="signup-password" required autocomplete="new-password" placeholder="Minimum 6 characters">
+
+        <label>Confirm Password</label>
+        <input type="password" id="signup-confirm" required autocomplete="new-password" placeholder="Re-enter password">
+
+        <button type="submit" class="btn-primary btn-block">Create Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast hidden"></div>
+  
+  <!-- Background Music Audio (Put your MP3 file in music/bg-music.mp3) -->
+  <audio id="bg-music" loop>
+    <source src="music/download.mp3" type="audio/mpeg">
+  </audio>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
+</body>
+</html>
