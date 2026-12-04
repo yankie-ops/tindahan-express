@@ -726,6 +726,13 @@ button {
   gap: 0.9rem;
 }
 
+.modal-content label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  margin-bottom: -0.45rem;
+}
+
 .auth-tabs {
   display: flex;
   gap: 0.6rem;
@@ -742,6 +749,81 @@ button {
 .auth-tab.active {
   background: var(--primary-light);
   color: var(--primary);
+}
+
+/* Organized & Formal Social Auth Buttons */
+.social-auth-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1.25rem 1.5rem 0;
+}
+
+.social-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 0.68rem 1rem;
+  background-color: var(--white);
+  color: var(--text-dark);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.social-btn:hover {
+  background-color: var(--bg-light);
+  border-color: #cbd5e1;
+}
+
+.social-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 0.35rem;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background-color: var(--border);
+}
+
+.modal-content #login-form,
+.modal-content #signup-form,
+.modal-content #forgot-form {
+  padding-top: 1rem;
+}
+
+.forgot-password-wrap {
+  text-align: center;
+  margin-top: 2px;
+}
+
+.forgot-password-link {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.forgot-password-link:hover {
+  text-decoration: underline;
+  color: var(--primary-dark);
 }
 
 .demo-hint {
