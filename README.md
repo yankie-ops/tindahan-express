@@ -1,1 +1,1 @@
-# website2.0
+for educational purposes only.
