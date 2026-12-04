@@ -375,7 +375,7 @@
 
   <!-- Background Music Audio -->
   <audio id="bg-music" loop>
-    <source src="music/Download.mp3" type="audio/mpeg">
+    <source src="music/download.mp3" type="audio/mpeg">
   </audio>
 
   <script src="script.js"></script>
@@ -421,6 +421,13 @@
     window.saveUserLoginToFirebase = async function (loginData) {
       return await push(ref(db, "loginActivity"), {
         ...loginData,
+        createdAt: serverTimestamp()
+      });
+    };
+
+    window.saveUserLogoutToFirebase = async function (logoutData) {
+      return await push(ref(db, "loginActivity"), {
+        ...logoutData,
         createdAt: serverTimestamp()
       });
     };
