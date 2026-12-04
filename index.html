@@ -5,6 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tindahan Express | Online Sari-Sari Store</title>
   <link rel="stylesheet" href="style.css">
+  <style>
+    .owner-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .owner-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+  </style>
 </head>
 <body>
 
@@ -140,8 +155,8 @@
             <div class="owner-card">
               <div class="owner-top">
                 <div class="owner-avatar">
-				 <img src="images/dianee.jpg" alt="Dianee May H. Calvo">
-				</div> 
+                  <img src="images/dianee.jpg" alt="Dianee May H. Calvo">
+                </div>
                 <div>
                   <h3>Dianee May H. Calvo</h3>
                   <span class="owner-role">Founder & Head of Inventory</span>
@@ -157,8 +172,8 @@
             <div class="owner-card">
               <div class="owner-top">
                 <div class="owner-avatar">
-				 <img src="images/jadkit.jpg" alt="Jad Kit B. Montesioso">
-				</div>
+                  <img src="images/jadkit.jpg" alt="Jad Kit B. Montesioso">
+                </div>
                 <div>
                   <h3>Jad Kit B. Montesioso</h3>
                   <span class="owner-role">Co-Owner & Delivery Lead</span>
@@ -174,8 +189,8 @@
             <div class="owner-card">
               <div class="owner-top">
                 <div class="owner-avatar">
-				 <img src="images/shanea.jpg" alt="Shanea Fatrish C. Roble">
-				</div>
+                  <img src="images/shanea.jpg" alt="Shanea Fatrish C. Roble">
+                </div>
                 <div>
                   <h3>Shanea Fatrish C. Roble</h3>
                   <span class="owner-role">Co-Owner & Digital Operations</span>
@@ -191,8 +206,8 @@
             <div class="owner-card">
               <div class="owner-top">
                 <div class="owner-avatar">
-				 <img src="images/yan.webp" alt="Rhean Kate P. Lacson">
-				</div>
+                  <img src="images/yan.webp" alt="Rhean Kate P. Lacson">
+                </div>
                 <div>
                   <h3>Rhean Kate P. Lacson</h3>
                   <span class="owner-role">Co-Owner & Finance / Customer Care</span>
@@ -351,14 +366,44 @@
 
   <!-- TOAST NOTIFICATION -->
   <div id="toast" class="toast hidden"></div>
-  
-  <!-- Background Music Audio (Put your MP3 file in music/bg-music.mp3) -->
+
+  <!-- Background Music Audio -->
   <audio id="bg-music" loop>
     <source src="music/download.mp3" type="audio/mpeg">
   </audio>
 
-   <script src="script.js"></script>
-</body>
-</html>
+  <script src="script.js"></script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { getDatabase, ref, push, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBPwGYYyCv6Q8o1c4VEWXb0KW2zyeyaS50",
+      authDomain: "tindahan-express-dc837.firebaseapp.com",
+      databaseURL: "https://tindahan-express-dc837-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "tindahan-express-dc837",
+      storageBucket: "tindahan-express-dc837.firebasestorage.app",
+      messagingSenderId: "741150142995",
+      appId: "1:741150142995:web:4331757485bf3623e385e6",
+      measurementId: "G-SZ70FSG1SQ"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    window.saveOrderToFirebase = async function (orderData) {
+      return await push(ref(db, "orders"), {
+        ...orderData,
+        createdAt: serverTimestamp()
+      });
+    };
+
+    window.saveContactToFirebase = async function (messageData) {
+      return await push(ref(db, "messages"), {
+        ...messageData,
+        createdAt: serverTimestamp()
+      });
+    };
+  </script>
 </body>
 </html>
