@@ -482,11 +482,20 @@ function handleLogin(event) {
 }
 
 function logout() {
+  const loggedOutUser = currentUser;
+
   currentUser = null;
   localStorage.removeItem("sariSariUser");
   clearAuthForms();
   updateAuthUI();
   showToast("You have logged out.");
+
+  if (loggedOutUser && typeof window.saveUserLogoutToFirebase === "function") {
+    window.saveUserLogoutToFirebase({
+      username: loggedOutUser,
+      eventType: "logout"
+    }).catch(err => console.error("Firebase logout error:", err));
+  }
 }
 
 function updateAuthUI() {
