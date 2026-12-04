@@ -4,6 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tindahan Express | Online Sari-Sari Store</title>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Tindahan Express | Online Sari-Sari Store">
+  <meta property="og:description" content="Neighborhood sari-sari store essentials delivered fast.">
+  <meta property="og:image" content="https://yankie-ops.github.io/tindahan-express/images/regular.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://yankie-ops.github.io/tindahan-express/images/regular.jpg">
   <link rel="stylesheet" href="style.css">
   <style>
     .owner-avatar {
@@ -404,6 +410,20 @@
         createdAt: serverTimestamp()
       });
     };
+
+    window.saveUserSignupToFirebase = async function (userData) {
+      return await push(ref(db, "users"), {
+        ...userData,
+        createdAt: serverTimestamp()
+      });
+    };
+
+    window.saveUserLoginToFirebase = async function (loginData) {
+      return await push(ref(db, "loginActivity"), {
+        ...loginData,
+        createdAt: serverTimestamp()
+      });
+    };
   </script>
 </body>
-</html> 
+</html>
