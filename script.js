@@ -92,6 +92,18 @@ let currentUser = localStorage.getItem("sariSariUser") || null;
 let selectedPaymentMethod = "GCash";
 let isMusicPlaying = false;
 
+function encodeImgPath(path) {
+  return encodeURI(path);
+}
+
+function handleImgError(imgEl, fallbackType) {
+  if (imgEl.dataset.fallbackApplied) return;
+  imgEl.dataset.fallbackApplied = "true";
+  imgEl.src = fallbackType === "thumb"
+    ? "https://placehold.co/42x42?text=Img"
+    : "https://placehold.co/240x120?text=No+Image";
+}
+
 // Initialize App
 window.onload = () => {
   updateAuthUI();
@@ -122,7 +134,7 @@ function renderProducts(list, containerId) {
     <div class="product-card">
       <div>
         <div class="product-img-box">
-          <img src="${product.image}" alt="${product.name}" class="product-img" onerror="this.src='https://placehold.co/240x120?text=No+Image'">
+          <img src="${encodeImgPath(product.image)}" alt="${product.name}" class="product-img" onerror="handleImgError(this, 'card')">
         </div>
         <span class="product-cat">${product.category}</span>
         <h4 class="product-title">${product.name}</h4>
@@ -200,7 +212,7 @@ function updateCartUI() {
   itemsEl.innerHTML = cart.map(item => `
     <div class="cart-item">
       <div class="cart-item-info">
-        <img src="${item.image}" alt="${item.name}" class="cart-thumb" onerror="this.src='https://placehold.co/42x42?text=Img'">
+        <img src="${encodeImgPath(item.image)}" alt="${item.name}" class="cart-thumb" onerror="handleImgError(this, 'thumb')">
         <div>
           <strong>${item.name}</strong>
           <div style="font-size: 0.85rem; color: #666;">₱${item.price} each</div>
@@ -259,13 +271,13 @@ function selectPayment(method, btnElement) {
   }
 }
 
-// Checkout with Location & Payment Validation
+// Checkout with Location, Payment Validation & Firebase Save
 function checkout() {
   if (cart.length === 0) {
     showToast("Your basket is empty!");
     return;
-  } 
-  
+  }
+
   if (!currentUser) {
     toggleCart();
     openLoginModal();
@@ -298,6 +310,25 @@ function checkout() {
   const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
   const delivery = subtotal >= 150 ? 0 : 15;
   const total = subtotal + delivery;
+
+  const orderPayload = {
+    customer: currentUser,
+    address: fullAddress,
+    payment: paymentSummary,
+    subtotal,
+    delivery,
+    total,
+    items: cart.map(item => ({
+      id: item.id,
+      name: item.name,
+      price: item.price,
+      qty: item.qty
+    }))
+  };
+
+  if (typeof window.saveOrderToFirebase === "function") {
+    window.saveOrderToFirebase(orderPayload).catch(err => console.error("Firebase order error:", err));
+  }
 
   alert(
     `Salamat, ${currentUser}!\n` +
@@ -478,14 +509,26 @@ function toggleMusic() {
         btn.classList.add("playing");
       })
       .catch(() => {
-        showToast("Add an MP3 file at music/bg-music.mp3 to play music.");
+        showToast("Add an MP3 file at music/download.mp3 to play music.");
       });
   }
 }
 
-// Contact Form Handler
-function handleContactSubmit(event) {
+// Contact Form Handler + Firebase Save
+async function handleContactSubmit(event) {
   event.preventDefault();
+  const name = document.getElementById("contact-name").value.trim();
+  const contact = document.getElementById("contact-info").value.trim();
+  const message = document.getElementById("contact-msg").value.trim();
+
+  if (typeof window.saveContactToFirebase === "function") {
+    try {
+      await window.saveContactToFirebase({ name, contact, message });
+    } catch (err) {
+      console.error("Firebase message error:", err);
+    }
+  }
+
   showToast("Message sent to Tindahan Express! We will reply shortly.");
   event.target.reset();
 }
