@@ -311,6 +311,14 @@ function checkout() {
   const delivery = subtotal >= 150 ? 0 : 15;
   const total = subtotal + delivery;
 
+  const formattedItems = cart.map(item => ({
+    id: item.id,
+    name: item.name,
+    price: item.price,
+    qty: item.qty,
+    lineTotal: item.price * item.qty
+  }));
+
   const orderPayload = {
     customer: currentUser,
     address: fullAddress,
@@ -318,12 +326,8 @@ function checkout() {
     subtotal,
     delivery,
     total,
-    items: cart.map(item => ({
-      id: item.id,
-      name: item.name,
-      price: item.price,
-      qty: item.qty
-    }))
+    itemsSummary: formattedItems.map(i => `${i.qty}x ${i.name} (₱${i.lineTotal})`).join(", "),
+    items: formattedItems
   };
 
   if (typeof window.saveOrderToFirebase === "function") {
@@ -347,24 +351,33 @@ function checkout() {
   toggleCart();
 }
 
-// Authentication (Log In, Sign Up & Log Out + Firebase Tracking)
+// Authentication (Google, GitHub, Email, Forgot Password & Firebase Tracking)
 function switchAuthTab(tab) {
   clearAuthForms();
   const loginForm = document.getElementById("login-form");
   const signupForm = document.getElementById("signup-form");
+  const forgotForm = document.getElementById("forgot-form");
+  const socialBox = document.getElementById("social-auth-box");
   const tabLogin = document.getElementById("tab-login");
   const tabSignup = document.getElementById("tab-signup");
 
+  loginForm.classList.add("hidden");
+  signupForm.classList.add("hidden");
+  forgotForm.classList.add("hidden");
+  tabLogin.classList.remove("active");
+  tabSignup.classList.remove("active");
+
   if (tab === "login") {
     loginForm.classList.remove("hidden");
-    signupForm.classList.add("hidden");
+    if (socialBox) socialBox.classList.remove("hidden");
     tabLogin.classList.add("active");
-    tabSignup.classList.remove("active");
-  } else {
-    loginForm.classList.add("hidden");
+  } else if (tab === "signup") {
     signupForm.classList.remove("hidden");
-    tabLogin.classList.remove("active");
+    if (socialBox) socialBox.classList.remove("hidden");
     tabSignup.classList.add("active");
+  } else if (tab === "forgot") {
+    if (forgotForm) forgotForm.classList.remove("hidden");
+    if (socialBox) socialBox.classList.add("hidden");
   }
 }
 
@@ -383,15 +396,17 @@ function clearAuthForms() {
     "login-username",
     "login-password",
     "signup-username",
+    "signup-email",
     "signup-password",
-    "signup-confirm"
+    "signup-confirm",
+    "forgot-email"
   ];
   inputIds.forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = "";
   });
 
-  ["login-error", "signup-error"].forEach(id => {
+  ["login-error", "signup-error", "forgot-error"].forEach(id => {
     const err = document.getElementById(id);
     if (err) {
       err.textContent = "";
@@ -400,9 +415,64 @@ function clearAuthForms() {
   });
 }
 
-function handleSignup(event) {
+async function loginWithGoogle() {
+  try {
+    const result = await window.firebaseSignInGoogle();
+    const user = result.user;
+    const displayName = user.displayName || (user.email ? user.email.split("@")[0] : "Google Suki");
+
+    currentUser = displayName;
+    localStorage.setItem("sariSariUser", currentUser);
+
+    if (typeof window.saveUserLoginToFirebase === "function") {
+      window.saveUserLoginToFirebase({
+        username: displayName,
+        email: user.email || "N/A",
+        provider: "Google",
+        eventType: "login"
+      }).catch(err => console.error("Firebase Google login log error:", err));
+    }
+
+    updateAuthUI();
+    closeLoginModal();
+    showToast(`Welcome, ${currentUser}!`);
+  } catch (err) {
+    console.error("Google sign-in error:", err);
+    showToast("Google sign-in failed. Make sure Google is enabled in Firebase.");
+  }
+}
+
+async function loginWithGithub() {
+  try {
+    const result = await window.firebaseSignInGithub();
+    const user = result.user;
+    const displayName = user.displayName || (user.email ? user.email.split("@")[0] : "GitHub Suki");
+
+    currentUser = displayName;
+    localStorage.setItem("sariSariUser", currentUser);
+
+    if (typeof window.saveUserLoginToFirebase === "function") {
+      window.saveUserLoginToFirebase({
+        username: displayName,
+        email: user.email || "N/A",
+        provider: "GitHub",
+        eventType: "login"
+      }).catch(err => console.error("Firebase GitHub login log error:", err));
+    }
+
+    updateAuthUI();
+    closeLoginModal();
+    showToast(`Welcome, ${currentUser}!`);
+  } catch (err) {
+    console.error("GitHub sign-in error:", err);
+    showToast("GitHub sign-in failed. Make sure GitHub is enabled in Firebase.");
+  }
+}
+
+async function handleSignup(event) {
   event.preventDefault();
   const username = document.getElementById("signup-username").value.trim().toLowerCase();
+  const email = document.getElementById("signup-email").value.trim().toLowerCase();
   const password = document.getElementById("signup-password").value;
   const confirm = document.getElementById("signup-confirm").value;
   const errorEl = document.getElementById("signup-error");
@@ -431,13 +501,24 @@ function handleSignup(event) {
     return;
   }
 
+  try {
+    if (typeof window.firebaseRegisterEmail === "function") {
+      await window.firebaseRegisterEmail(email, password);
+    }
+  } catch (err) {
+    errorEl.textContent = err.message.replace("Firebase:", "").trim();
+    errorEl.classList.remove("hidden");
+    return;
+  }
+
   accounts[username] = password;
+  accounts[email] = password;
   localStorage.setItem("sariSariAccounts", JSON.stringify(accounts));
 
   if (typeof window.saveUserSignupToFirebase === "function") {
     window.saveUserSignupToFirebase({
       username,
-      password,
+      email,
       eventType: "signup"
     }).catch(err => console.error("Firebase signup error:", err));
   }
@@ -449,16 +530,45 @@ function handleSignup(event) {
   showToast(`Account created! Welcome, ${currentUser}!`);
 }
 
-function handleLogin(event) {
+async function handleLogin(event) {
   event.preventDefault();
   const userInput = document.getElementById("login-username");
   const passInput = document.getElementById("login-password");
   const errorEl = document.getElementById("login-error");
 
-  const username = userInput.value.trim().toLowerCase();
+  const identifier = userInput.value.trim().toLowerCase();
   const password = passInput.value;
 
-  if (!accounts[username] || accounts[username] !== password) {
+  if (identifier.includes("@")) {
+    try {
+      await window.firebaseLoginEmail(identifier, password);
+      const displayName = identifier.split("@")[0];
+      currentUser = displayName;
+      localStorage.setItem("sariSariUser", currentUser);
+
+      if (typeof window.saveUserLoginToFirebase === "function") {
+        window.saveUserLoginToFirebase({
+          username: displayName,
+          email: identifier,
+          provider: "Email",
+          eventType: "login"
+        }).catch(err => console.error("Firebase login error:", err));
+      }
+
+      updateAuthUI();
+      closeLoginModal();
+      showToast(`Welcome back, ${currentUser}!`);
+      return;
+    } catch (err) {
+      passInput.value = "";
+      passInput.focus();
+      errorEl.textContent = "Incorrect Gmail or password. Please try again or click Forgot Password.";
+      errorEl.classList.remove("hidden");
+      return;
+    }
+  }
+
+  if (!accounts[identifier] || accounts[identifier] !== password) {
     passInput.value = "";
     passInput.focus();
     errorEl.textContent = "Incorrect username or password. Please try again.";
@@ -466,12 +576,13 @@ function handleLogin(event) {
     return;
   }
 
-  currentUser = username;
+  currentUser = identifier;
   localStorage.setItem("sariSariUser", currentUser);
 
   if (typeof window.saveUserLoginToFirebase === "function") {
     window.saveUserLoginToFirebase({
-      username,
+      username: identifier,
+      provider: "Username",
       eventType: "login"
     }).catch(err => console.error("Firebase login error:", err));
   }
@@ -479,6 +590,21 @@ function handleLogin(event) {
   updateAuthUI();
   closeLoginModal();
   showToast(`Welcome back, ${currentUser}!`);
+}
+
+async function handleForgotPassword(event) {
+  event.preventDefault();
+  const email = document.getElementById("forgot-email").value.trim().toLowerCase();
+  const errorEl = document.getElementById("forgot-error");
+
+  try {
+    await window.firebaseResetPassword(email);
+    closeLoginModal();
+    showToast(`Password reset link sent to ${email}! Check your Gmail inbox or Spam folder.`);
+  } catch (err) {
+    errorEl.textContent = "Could not send reset email. Check that this Gmail is registered.";
+    errorEl.classList.remove("hidden");
+  }
 }
 
 function logout() {
@@ -489,6 +615,10 @@ function logout() {
   clearAuthForms();
   updateAuthUI();
   showToast("You have logged out.");
+
+  if (typeof window.firebaseSignOutUser === "function") {
+    window.firebaseSignOutUser().catch(() => {});
+  }
 
   if (loggedOutUser && typeof window.saveUserLogoutToFirebase === "function") {
     window.saveUserLogoutToFirebase({
