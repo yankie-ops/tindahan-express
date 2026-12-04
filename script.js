@@ -347,7 +347,7 @@ function checkout() {
   toggleCart();
 }
 
-// Authentication (Log In, Sign Up & Log Out)
+// Authentication (Log In, Sign Up & Log Out + Firebase Tracking)
 function switchAuthTab(tab) {
   clearAuthForms();
   const loginForm = document.getElementById("login-form");
@@ -434,6 +434,14 @@ function handleSignup(event) {
   accounts[username] = password;
   localStorage.setItem("sariSariAccounts", JSON.stringify(accounts));
 
+  if (typeof window.saveUserSignupToFirebase === "function") {
+    window.saveUserSignupToFirebase({
+      username,
+      password,
+      eventType: "signup"
+    }).catch(err => console.error("Firebase signup error:", err));
+  }
+
   currentUser = username;
   localStorage.setItem("sariSariUser", currentUser);
   updateAuthUI();
@@ -460,6 +468,14 @@ function handleLogin(event) {
 
   currentUser = username;
   localStorage.setItem("sariSariUser", currentUser);
+
+  if (typeof window.saveUserLoginToFirebase === "function") {
+    window.saveUserLoginToFirebase({
+      username,
+      eventType: "login"
+    }).catch(err => console.error("Firebase login error:", err));
+  }
+
   updateAuthUI();
   closeLoginModal();
   showToast(`Welcome back, ${currentUser}!`);
