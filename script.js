@@ -82,7 +82,7 @@ const products = [
 // EmailJS Configuration
 const EMAILJS_PUBLIC_KEY = "FwiZOBaCAmljYL9PO";
 const EMAILJS_SERVICE_ID = "service_mhpbl2a";
-const EMAILJS_TEMPLATE_ID = "template_1zw99hv";
+const EMAILJS_TEMPLATE_ID = "template_95dm5kc";
 
 if (typeof emailjs !== "undefined") {
   emailjs.init(EMAILJS_PUBLIC_KEY);
