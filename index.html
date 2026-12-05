@@ -450,9 +450,9 @@
         <button type="submit" class="btn-primary btn-block">Create Account</button>
       </form>
 
-      <!-- FORGOT PASSWORD STEP A: GENERATE ON-SCREEN 6-DIGIT CODE -->
+      <!-- FORGOT PASSWORD STEP A: SEND 6-DIGIT CODE TO GMAIL -->
       <form id="forgot-form" class="hidden" onsubmit="handleSendResetCode(event)">
-        <p class="demo-hint">Enter your Gmail address to generate a 6-digit verification code.</p>
+        <p class="demo-hint">Enter your Gmail address and we will send a 6-digit verification code to your inbox.</p>
         <p id="forgot-error" class="error-msg hidden"></p>
 
         <label>Your Gmail Address</label>
@@ -464,7 +464,7 @@
 
       <!-- FORGOT PASSWORD STEP B: VERIFY 6-DIGIT CODE & SET NEW PASSWORD -->
       <form id="verify-code-form" class="hidden" onsubmit="handleVerifyResetCode(event)">
-        <p class="demo-hint">Enter the 6-digit code shown on screen for <strong id="reset-target-email"></strong>.</p>
+        <p class="demo-hint">Enter the 6-digit code sent to <strong id="reset-target-email"></strong>.</p>
         <p id="verify-code-error" class="error-msg hidden"></p>
 
         <label>6-Digit Verification Code</label>
@@ -487,6 +487,7 @@
     <source src="music/Download.mp3" type="audio/mpeg">
   </audio>
 
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <script src="script.js"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
