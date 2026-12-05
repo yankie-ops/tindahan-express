@@ -115,7 +115,7 @@
         <div id="auth-logged-in" class="hidden">
           <span class="user-greeting">Hi, <strong id="user-name-display">Suki</strong>!</span>
           <button class="btn-outline" onclick="logout()">Log Out</button>
-        </div> 
+        </div>
       </div>
     </div>
   </header>
@@ -379,7 +379,7 @@
     </div>
   </aside>
 
-  <!-- AUTH MODAL (LOG IN, SIGN UP & FORGOT PASSWORD) -->
+  <!-- AUTH MODAL (LOG IN, SIGN UP & 6-DIGIT CODE PASSWORD RESET) -->
   <div id="login-modal" class="modal hidden">
     <div class="modal-content">
       <div class="modal-header">
@@ -450,16 +450,31 @@
         <button type="submit" class="btn-primary btn-block">Create Account</button>
       </form>
 
-      <!-- FORGOT PASSWORD FORM -->
-      <form id="forgot-form" class="hidden" onsubmit="handleForgotPassword(event)">
-        <p class="demo-hint">Enter your registered Gmail address and we will send you a password reset link.</p>
+      <!-- FORGOT PASSWORD STEP A: GENERATE ON-SCREEN 6-DIGIT CODE -->
+      <form id="forgot-form" class="hidden" onsubmit="handleSendResetCode(event)">
+        <p class="demo-hint">Enter your Gmail address to generate a 6-digit verification code.</p>
         <p id="forgot-error" class="error-msg hidden"></p>
 
         <label>Your Gmail Address</label>
         <input type="email" id="forgot-email" required autocomplete="off" placeholder="e.g., juandelacruz@gmail.com">
 
-        <button type="submit" class="btn-primary btn-block">Send Reset Link to Gmail</button>
+        <button type="submit" class="btn-primary btn-block">Send 6-Digit Code</button>
         <button type="button" class="btn-outline btn-block" style="margin-top: 8px;" onclick="switchAuthTab('login')">Back to Log In</button>
+      </form>
+
+      <!-- FORGOT PASSWORD STEP B: VERIFY 6-DIGIT CODE & SET NEW PASSWORD -->
+      <form id="verify-code-form" class="hidden" onsubmit="handleVerifyResetCode(event)">
+        <p class="demo-hint">Enter the 6-digit code shown on screen for <strong id="reset-target-email"></strong>.</p>
+        <p id="verify-code-error" class="error-msg hidden"></p>
+
+        <label>6-Digit Verification Code</label>
+        <input type="text" id="reset-otp-input" maxlength="6" pattern="[0-9]{6}" required autocomplete="off" placeholder="e.g., 482910">
+
+        <label>New Password</label>
+        <input type="password" id="reset-new-password" minlength="6" required autocomplete="new-password" placeholder="Minimum 6 characters">
+
+        <button type="submit" class="btn-primary btn-block">Verify Code & Update Password</button>
+        <button type="button" class="btn-outline btn-block" style="margin-top: 8px;" onclick="switchAuthTab('forgot')">Resend Code</button>
       </form>
     </div>
   </div>
