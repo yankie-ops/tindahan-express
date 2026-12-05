@@ -79,6 +79,15 @@ const products = [
   { id: 68, name: "Modess Sanitary Napkin – With Wings", price: 36, category: "Essentials", image: "images/modess-wings.webp", popular: false }
 ];
 
+// EmailJS Configuration
+const EMAILJS_PUBLIC_KEY = "FwiZOBaCAmljYL9PO";
+const EMAILJS_SERVICE_ID = "service_mhpbl2a";
+const EMAILJS_TEMPLATE_ID = "template_1zw99hv";
+
+if (typeof emailjs !== "undefined") {
+  emailjs.init(EMAILJS_PUBLIC_KEY);
+}
+
 // Registered User Accounts (includes default demo accounts)
 const defaultAccounts = {
   suki: "sari123",
@@ -604,7 +613,7 @@ async function handleLogin(event) {
   errorEl.classList.remove("hidden");
 }
 
-function handleSendResetCode(event) {
+async function handleSendResetCode(event) {
   event.preventDefault();
   const email = document.getElementById("forgot-email").value.trim().toLowerCase();
   const errorEl = document.getElementById("forgot-error");
@@ -612,17 +621,38 @@ function handleSendResetCode(event) {
   errorEl.classList.add("hidden");
 
   const code = Math.floor(100000 + Math.random() * 900000).toString();
+  const expiresAt = Date.now() + 15 * 60 * 1000;
+  const expiryTime = new Date(expiresAt).toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+
   pendingReset = {
     email,
     code,
-    expiresAt: Date.now() + 10 * 60 * 1000
+    expiresAt
   };
 
-  document.getElementById("forgot-form").classList.add("hidden");
-  document.getElementById("verify-code-form").classList.remove("hidden");
-  document.getElementById("reset-target-email").textContent = email;
+  try {
+    if (typeof emailjs === "undefined") {
+      throw new Error("EmailJS SDK not loaded");
+    }
 
-  showToast(`Verification code for ${email}: ${code}`);
+    await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+      email: email,
+      passcode: code,
+      time: expiryTime
+    });
+
+    document.getElementById("forgot-form").classList.add("hidden");
+    document.getElementById("verify-code-form").classList.remove("hidden");
+    document.getElementById("reset-target-email").textContent = email;
+    showToast(`6-digit code sent to ${email}! Check your Gmail inbox.`);
+  } catch (err) {
+    console.error("EmailJS error:", err);
+    errorEl.textContent = "Failed to send email. Check your EmailJS settings or try again.";
+    errorEl.classList.remove("hidden");
+  }
 }
 
 function handleVerifyResetCode(event) {
@@ -640,7 +670,7 @@ function handleVerifyResetCode(event) {
   }
 
   if (enteredCode !== pendingReset.code) {
-    errorEl.textContent = "Invalid 6-digit code. Check the code displayed and try again.";
+    errorEl.textContent = "Invalid 6-digit code. Check your email and try again.";
     errorEl.classList.remove("hidden");
     return;
   }
