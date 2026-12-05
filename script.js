@@ -91,6 +91,11 @@ let currentCategory = "All";
 let currentUser = localStorage.getItem("sariSariUser") || null;
 let selectedPaymentMethod = "GCash";
 let isMusicPlaying = false;
+let pendingReset = {
+  email: "",
+  code: "",
+  expiresAt: 0
+};
 
 function encodeImgPath(path) {
   return encodeURI(path);
@@ -351,19 +356,21 @@ function checkout() {
   toggleCart();
 }
 
-// Authentication (Google, GitHub, Email, Forgot Password & Firebase Tracking)
+// Authentication (Google, GitHub, Email, 6-Digit Password Reset & Firebase Tracking)
 function switchAuthTab(tab) {
   clearAuthForms();
   const loginForm = document.getElementById("login-form");
   const signupForm = document.getElementById("signup-form");
   const forgotForm = document.getElementById("forgot-form");
+  const verifyCodeForm = document.getElementById("verify-code-form");
   const socialBox = document.getElementById("social-auth-box");
   const tabLogin = document.getElementById("tab-login");
   const tabSignup = document.getElementById("tab-signup");
 
   loginForm.classList.add("hidden");
   signupForm.classList.add("hidden");
-  forgotForm.classList.add("hidden");
+  if (forgotForm) forgotForm.classList.add("hidden");
+  if (verifyCodeForm) verifyCodeForm.classList.add("hidden");
   tabLogin.classList.remove("active");
   tabSignup.classList.remove("active");
 
@@ -377,6 +384,9 @@ function switchAuthTab(tab) {
     tabSignup.classList.add("active");
   } else if (tab === "forgot") {
     if (forgotForm) forgotForm.classList.remove("hidden");
+    if (socialBox) socialBox.classList.add("hidden");
+  } else if (tab === "verify-code") {
+    if (verifyCodeForm) verifyCodeForm.classList.remove("hidden");
     if (socialBox) socialBox.classList.add("hidden");
   }
 }
@@ -399,14 +409,16 @@ function clearAuthForms() {
     "signup-email",
     "signup-password",
     "signup-confirm",
-    "forgot-email"
+    "forgot-email",
+    "reset-otp-input",
+    "reset-new-password"
   ];
   inputIds.forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = "";
   });
 
-  ["login-error", "signup-error", "forgot-error"].forEach(id => {
+  ["login-error", "signup-error", "forgot-error", "verify-code-error"].forEach(id => {
     const err = document.getElementById(id);
     if (err) {
       err.textContent = "";
@@ -539,6 +551,24 @@ async function handleLogin(event) {
   const identifier = userInput.value.trim().toLowerCase();
   const password = passInput.value;
 
+  if (accounts[identifier] && accounts[identifier] === password) {
+    currentUser = identifier;
+    localStorage.setItem("sariSariUser", currentUser);
+
+    if (typeof window.saveUserLoginToFirebase === "function") {
+      window.saveUserLoginToFirebase({
+        username: identifier,
+        provider: identifier.includes("@") ? "Email (Local)" : "Username",
+        eventType: "login"
+      }).catch(err => console.error("Firebase login error:", err));
+    }
+
+    updateAuthUI();
+    closeLoginModal();
+    showToast(`Welcome back, ${currentUser}!`);
+    return;
+  }
+
   if (identifier.includes("@")) {
     try {
       await window.firebaseLoginEmail(identifier, password);
@@ -568,43 +598,67 @@ async function handleLogin(event) {
     }
   }
 
-  if (!accounts[identifier] || accounts[identifier] !== password) {
-    passInput.value = "";
-    passInput.focus();
-    errorEl.textContent = "Incorrect username or password. Please try again.";
-    errorEl.classList.remove("hidden");
-    return;
-  }
-
-  currentUser = identifier;
-  localStorage.setItem("sariSariUser", currentUser);
-
-  if (typeof window.saveUserLoginToFirebase === "function") {
-    window.saveUserLoginToFirebase({
-      username: identifier,
-      provider: "Username",
-      eventType: "login"
-    }).catch(err => console.error("Firebase login error:", err));
-  }
-
-  updateAuthUI();
-  closeLoginModal();
-  showToast(`Welcome back, ${currentUser}!`);
+  passInput.value = "";
+  passInput.focus();
+  errorEl.textContent = "Incorrect username or password. Please try again.";
+  errorEl.classList.remove("hidden");
 }
 
-async function handleForgotPassword(event) {
+function handleSendResetCode(event) {
   event.preventDefault();
   const email = document.getElementById("forgot-email").value.trim().toLowerCase();
   const errorEl = document.getElementById("forgot-error");
 
-  try {
-    await window.firebaseResetPassword(email);
-    closeLoginModal();
-    showToast(`Password reset link sent to ${email}! Check your Gmail inbox or Spam folder.`);
-  } catch (err) {
-    errorEl.textContent = "Could not send reset email. Check that this Gmail is registered.";
+  errorEl.classList.add("hidden");
+
+  const code = Math.floor(100000 + Math.random() * 900000).toString();
+  pendingReset = {
+    email,
+    code,
+    expiresAt: Date.now() + 10 * 60 * 1000
+  };
+
+  document.getElementById("forgot-form").classList.add("hidden");
+  document.getElementById("verify-code-form").classList.remove("hidden");
+  document.getElementById("reset-target-email").textContent = email;
+
+  showToast(`Verification code for ${email}: ${code}`);
+}
+
+function handleVerifyResetCode(event) {
+  event.preventDefault();
+  const enteredCode = document.getElementById("reset-otp-input").value.trim();
+  const newPassword = document.getElementById("reset-new-password").value;
+  const errorEl = document.getElementById("verify-code-error");
+
+  errorEl.classList.add("hidden");
+
+  if (!pendingReset.code || Date.now() > pendingReset.expiresAt) {
+    errorEl.textContent = "Code expired. Please request a new 6-digit code.";
     errorEl.classList.remove("hidden");
+    return;
   }
+
+  if (enteredCode !== pendingReset.code) {
+    errorEl.textContent = "Invalid 6-digit code. Check the code displayed and try again.";
+    errorEl.classList.remove("hidden");
+    return;
+  }
+
+  accounts[pendingReset.email] = newPassword;
+  Object.keys(accounts).forEach(key => {
+    if (key.split("@")[0] === pendingReset.email.split("@")[0] && accounts[key] !== undefined) {
+      accounts[key] = newPassword;
+    }
+  });
+  localStorage.setItem("sariSariAccounts", JSON.stringify(accounts));
+
+  pendingReset = { email: "", code: "", expiresAt: 0 };
+  document.getElementById("verify-code-form").classList.add("hidden");
+  document.getElementById("reset-otp-input").value = "";
+  document.getElementById("reset-new-password").value = "";
+  switchAuthTab("login");
+  showToast("Password updated! You can now log in with your new password.");
 }
 
 function logout() {
@@ -693,5 +747,5 @@ function showToast(message) {
   const toast = document.getElementById("toast");
   toast.textContent = message;
   toast.classList.remove("hidden");
-  setTimeout(() => toast.classList.add("hidden"), 2800);
+  setTimeout(() => toast.classList.add("hidden"), 5000);
 }
